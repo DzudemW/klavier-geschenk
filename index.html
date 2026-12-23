@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Das verstummte Klavier</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--light:0;--ivory:#f6f0e1;--ink:#10231c;--felt:#c92f3c;--brass:#e0b65a;--soft:#c3d3c8}
+*{box-sizing:border-box;min-width:0}
+html{background:#0b1a15}
+body{margin:0;min-height:100svh;color:var(--ivory);font:17px/1.55 Figtree,system-ui,sans-serif;background:radial-gradient(130% 70% at 50% -10%,hsl(155 36% calc(13% + var(--light)*4.5%)),hsl(158 40% calc(7% + var(--light)*2.5%)) 75%);transition:background 1s;overflow-x:clip}
+::selection{background:var(--brass);color:var(--ink)}
+main{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(34px,10vw,46px)}h2{font-size:29px}
+p{margin:0 0 14px;text-wrap:pretty}.soft{color:var(--soft)}
+button,.btn{font:600 17px Figtree,system-ui,sans-serif;min-height:48px;padding:10px 20px;border-radius:10px;border:1.5px solid #f6f0e155;background:transparent;color:var(--ivory);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button.main,.btn.main{background:var(--felt);border-color:var(--felt);color:#fff}
+button:hover,.btn:hover{filter:brightness(1.15)}button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 22px;list-style:none;padding:0}
+.tones li{border:1.5px dashed #f6f0e144;border-radius:10px;height:52px;display:grid;place-items:center;font:28px "Young Serif",serif}
+.tones li.got{border:1.5px solid var(--brass);background:var(--brass);color:var(--ink);animation:pop .7s cubic-bezier(.16,1,.3,1)}
+@keyframes pop{from{transform:translateY(-22px) scale(1.3)}}
+.piano{position:relative;display:flex;height:170px;margin:18px -6px 10px;padding-top:8px;background:#05100c;border-top:5px solid var(--felt);border-radius:4px 4px 10px 10px;touch-action:manipulation;user-select:none}
+.piano button{padding:0;min-height:0;border:0;border-radius:0 0 6px 6px;display:flex;align-items:flex-end;justify-content:center;transform:none}
+.piano .w{flex:1;background:var(--ivory);color:var(--ink);margin:0 1px;padding-bottom:8px;font-size:15px}
+.piano .b{position:absolute;top:8px;width:7%;height:58%;background:#14201c;color:var(--ivory);font-size:11px;padding-bottom:6px;z-index:1;border:1px solid #000}
+.piano button.on{background:var(--brass);color:var(--ink);filter:none}
+.msg{min-height:1.6em;font-weight:600;color:var(--brass)}
+.hint{border:1px solid #e0b65a66;border-radius:10px;padding:10px 14px;margin-top:10px;background:#e0b65a14}
+.tuner{margin:16px 0}canvas.wave{width:100%;height:96px;display:block}
+input[type=range]{width:100%;accent-color:var(--brass);height:44px}
+.hz{font:44px "Young Serif",serif;text-align:center;font-variant-numeric:tabular-nums}
+.frags{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.frags button{flex-direction:column;background:var(--ivory);color:var(--ink);border:0;padding:8px}
+.frags svg{width:100%;height:auto}
+.frags button.used{opacity:.35}
+.line{font-size:21px;font-weight:800;letter-spacing:.02em;word-spacing:.25em;display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0}
+.line b{color:var(--brass)}
+.qr{display:block;width:100%;max-width:340px;margin:8px auto;border-radius:12px;background:var(--ivory)}
+.card{background:var(--ivory);color:var(--ink);border-radius:14px;padding:20px 18px;margin:18px 0;box-shadow:0 14px 34px #0007}
+.card p{color:var(--ink)}
+.code{display:block;font:800 21px ui-monospace,monospace;overflow-wrap:anywhere;background:#10231c12;border-radius:8px;padding:10px 12px;user-select:all;margin:4px 0 8px}
+.card button{color:var(--ink);border-color:#10231c55}.card .btn.main,.card button.main{color:#fff;border-color:var(--felt)}
+ol.steps{padding-left:1.2em}ol.steps li{margin-bottom:8px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input[type=text],input[type=email],textarea{width:100%;font:16px Figtree,system-ui,sans-serif;padding:12px;border-radius:10px;border:1.5px solid #f6f0e155;background:#0006;color:var(--ivory)}
+button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:var(--ink)}
+.rain{position:fixed;top:-40px;width:14px;height:14px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(320deg)}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rain{display:none}}
+</style>
+</head>
+<body>
+<main id="app"><noscript>Bitte JavaScript einschalten.</noscript></main>
+<script>
+{
+const app=document.getElementById('app');
+const $=s=>app.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+
+/* ---------- Geschenkdaten im Link (verschleiert, nicht sicher verschlüsselt) ---------- */
+const mix=b=>b.map((x,i)=>x^((('GABE').charCodeAt(i%4)*31+i*17)&255));
+const pack=o=>btoa(String.fromCharCode(...mix(new TextEncoder().encode(JSON.stringify(o))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unpack=s=>JSON.parse(new TextDecoder().decode(mix(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))));
+const base=location.href.split('#')[0];
+
+/* ---------- Ton ---------- */
+let ac;
+const audio=()=>{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+const freq=m=>440*2**((m-69)/12);
+function note(m,when=0,len=1.1){
+  const c=audio(),t=c.currentTime+when,g=c.createGain();
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  g.connect(c.destination);
+  [[1,1],[2,.35],[3,.14],[4,.06]].forEach(([h,a])=>{const o=c.createOscillator(),v=c.createGain();o.type='sine';o.frequency.value=freq(m)*h;v.gain.value=a;o.connect(v).connect(g);o.start(t);o.stop(t+len)});
+}
+const melody=(ms,gap=.32)=>ms.forEach((m,i)=>note(m,i*gap,.9));
+
+/* ---------- Klaviatur C4 bis E5, deutsche Tonnamen ---------- */
+const NAMES=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
+function piano(el,onKey){
+  const keys=[...Array(17)].map((_,i)=>60+i),whites=keys.filter(m=>![1,3,6,8,10].includes(m%12));
+  let w=0;
+  el.className='piano';
+  el.innerHTML=keys.map(m=>{
+    const black=!whites.includes(m),name=NAMES[m%12];
+    if(!black){w++;return `<button type="button" class="w" data-m="${m}" aria-label="Taste ${name}">${name}</button>`}
+    return `<button type="button" class="b" style="left:${w*100/whites.length-3.5}%" data-m="${m}" aria-label="Schwarze Taste ${name}">${name}</button>`
+  }).join('');
+  el.onclick=e=>{const k=e.target.closest('button');if(!k)return;const m=+k.dataset.m;note(m);k.classList.add('on');setTimeout(()=>k.classList.remove('on'),220);onKey(m%12,m)};
+}
+
+/* ---------- QR-Code (Byte-Modus, Version 1 bis 25) ---------- */
+const ECC={L:[7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26],M:[10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28]};
+const BLK={L:[1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12],M:[1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21]};
+function gmul(a,b){let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11d);z^=((b>>>i)&1)*a}return z&255}
+function rsDiv(n){const r=Array(n).fill(0);r[n-1]=1;let root=1;for(let i=0;i<n;i++){for(let j=0;j<n;j++){r[j]=gmul(r[j],root);if(j+1<n)r[j]^=r[j+1]}root=gmul(root,2)}return r}
+function rsRem(d,div){const r=div.map(()=>0);for(const b of d){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=gmul(c,f))}return r}
+const rawCW=v=>{let r=(16*v+128)*v+64;if(v>=2){const a=Math.floor(v/7)+2;r-=(25*a-10)*a-55;if(v>=7)r-=36}return Math.floor(r/8)};
+function qr(text){
+  const data=[...new TextEncoder().encode(text)];
+  let v,ecl;
+  find:for(v=1;v<=25;v++)for(ecl of ['M','L']){
+    if(ecl==='M'&&data.length>300)continue;
+    if(4+(v<10?8:16)+data.length*8<=(rawCW(v)-ECC[ecl][v-1]*BLK[ecl][v-1])*8)break find;
+  }
+  if(v>25)throw new Error('zu lang');
+  const nb=BLK[ecl][v-1],ne=ECC[ecl][v-1],raw=rawCW(v),cap=raw-nb*ne;
+  const bits=[],put=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push((x>>>i)&1)};
+  put(4,4);put(data.length,v<10?8:16);data.forEach(b=>put(b,8));
+  put(0,Math.min(4,cap*8-bits.length));put(0,(8-bits.length%8)%8);
+  for(let p=0xec;bits.length<cap*8;p^=0xec^0x11)put(p,8);
+  const cw=[];for(let i=0;i<bits.length;i+=8)cw.push(parseInt(bits.slice(i,i+8).join(''),2));
+  const short=nb-raw%nb,slen=Math.floor(raw/nb)-ne,div=rsDiv(ne),D=[],E=[];
+  for(let i=0,k=0;i<nb;i++){const d=cw.slice(k,k+=slen+(i<short?0:1));D.push(d);E.push(rsRem(d,div))}
+  const all=[];
+  for(let i=0;i<=slen;i++)D.forEach(d=>{if(i<d.length)all.push(d[i])});
+  for(let i=0;i<ne;i++)E.forEach(e=>all.push(e[i]));
+  const n=17+4*v,M=[...Array(n)].map(()=>Array(n).fill(0)),F=M.map(r=>r.slice());
+  const set=(x,y,d)=>{M[y][x]=d?1:0;F[y][x]=1};
+  for(let i=0;i<n;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+  for(const [cx,cy] of [[3,3],[n-4,3],[3,n-4]])for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy,d=Math.max(Math.abs(dx),Math.abs(dy));if(x>=0&&x<n&&y>=0&&y<n)set(x,y,d!==2&&d!==4)}
+  if(v>1){const a=Math.floor(v/7)+2,step=Math.ceil((v*4+4)/(a*2-2))*2,pos=[6];for(let p=n-7;pos.length<a;p-=step)pos.splice(1,0,p);
+    pos.forEach((x,i)=>pos.forEach((y,j)=>{if((i===0&&j===0)||(i===0&&j===a-1)||(i===a-1&&j===0))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(x+dx,y+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}))}
+  const mask=0,fd=((ecl==='L'?1:0)<<3)|mask;let r=fd;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);
+  const fb=((fd<<10)|r)^0x5412,g=i=>(fb>>>i)&1;
+  for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+  for(let i=0;i<8;i++)set(n-1-i,8,g(i));for(let i=8;i<15;i++)set(8,n-15+i,g(i));set(8,n-8,1);
+  if(v>=7){let q=v;for(let i=0;i<12;i++)q=(q<<1)^((q>>>11)*0x1f25);const vb=(v<<12)|q;for(let i=0;i<18;i++){const a=n-11+i%3,b=Math.floor(i/3),bit=(vb>>>i)&1;set(a,b,bit);set(b,a,bit)}}
+  let k=0;
+  for(let right=n-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<n;vert++)for(let j=0;j<2;j++){const x=right-j,y=((right+1)&2)===0?n-1-vert:vert;if(!F[y][x]&&k<all.length*8){M[y][x]=(all[k>>>3]>>>(7-(k&7)))&1;k++}}}
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!F[y][x]&&(x+y)%2===0)M[y][x]^=1;
+  return M;
+}
+function drawQR(ctx,M,x,y,size,cols=M.length){
+  const n=M.length,s=Math.floor(size/(n+8)),o=Math.floor((size-s*n)/2);
+  ctx.fillStyle='#f6f0e1';ctx.fillRect(x,y,size,size);ctx.fillStyle='#10231c';
+  for(let r=0;r<n;r++)for(let c=0;c<cols;c++)if(M[r][c])ctx.fillRect(x+o+c*s,y+o+r*s,s,s);
+}
+
+/* ---------- Spiel ---------- */
+function game(G,token){
+  const key='klavier-'+token.slice(-24);
+  let step=Math.min(+store.get(key)||0,4);
+  const ORDER=['A','E','G','B'];
+  const save=()=>store.set(key,step);
+  const tones=()=>`<ul class="tones" aria-label="Gefundene Töne">${ORDER.map((t,i)=>`<li class="${i<step?'got':''}">${i<step?t:''}</li>`).join('')}</ul>`;
+  const frame=(title,text,body,hints)=>{
+    document.documentElement.style.setProperty('--light',step);
+    app.innerHTML=`${tones()}<h2 tabindex="-1">${title}</h2><p class="soft">${text}</p>${body}<p class="msg" role="status"></p>${hints.length?'<button type="button" id="hb">Tipp anzeigen</button><div id="hl"></div>':''}`;
+    let h=0;
+    if(hints.length)$('#hb').onclick=()=>{$('#hl').insertAdjacentHTML('beforeend',`<p class="hint">${hints[h++]}</p>`);if(h===hints.length)$('#hb').hidden=true};
+    scrollTo(0,0);
+  };
+  const say=t=>{$('.msg').textContent=t};
+  const solved=text=>{
+    step++;save();
+    document.documentElement.style.setProperty('--light',step);
+    $('.tones').outerHTML=tones();
+    app.querySelectorAll('main>:not(.tones)').forEach(e=>e.remove());
+    app.insertAdjacentHTML('beforeend',`<h2>Ein Ton ist zurück: ${ORDER[step-1]}</h2><p class="soft">${text}</p><button type="button" class="main" id="next">${step<4?'Nächstes Rätsel':'Zum Finale'}</button>`);
+    note({A:69,E:64,G:67,B:70}[ORDER[step-1]],0,1.8);
+    $('#next').onclick=show;
+    scrollTo(0,0);
+  };
+
+  const start=()=>{
+    app.innerHTML=`<h1>Das verstummte Klavier</h1>
+    <p>${G.to?`Hallo ${esc(G.to)}! `:''}Dieses Klavier hat vier Töne verloren. Ohne sie bleibt dein Geschenk verschlossen.</p>
+    <p class="soft">Vier kleine Rätsel, ungefähr fünf Minuten. Mit Ton macht es mehr Spaß.</p>
+    <div id="p"></div>
+    <div class="row"><button type="button" class="main" id="go">Töne suchen</button></div>`;
+    piano($('#p'),()=>{});
+    $('#go').onclick=()=>{melody([64,64,64],.22);step=0;show(true)};
+  };
+
+  const puzzles=[
+  function tuning(){
+    frame('Die Stimmgabel','Dieses Klavier ist verstimmt. Schieb den Regler, bis beide Töne wie einer klingen und die Welle ruhig steht.',
+    `<div class="tuner"><canvas class="wave" width="600" height="96" aria-hidden="true"></canvas><div class="hz"><span id="v">423</span> Hz</div>
+    <input type="range" id="r" min="420" max="460" value="423" aria-label="Tonhöhe in Hertz">
+    <div class="row"><button type="button" id="l">Töne anhören</button><button type="button" class="main" id="ok">Klingt gestimmt</button></div></div>`,
+    ['Je langsamer das Wummern und Wandern, desto näher bist du dran.','Orchester stimmen auf den Kammerton. Er liegt bei 440 Hz.']);
+    let osc,ref,out,off;
+    const r=$('#r'),cv=$('canvas'),c=cv.getContext('2d');
+    const stop=()=>{if(osc){osc.stop();ref.stop();out.disconnect();osc=null;$('#l')&&($('#l').textContent='Töne anhören')}clearTimeout(off)};
+    $('#l').onclick=()=>{
+      if(osc)return stop();
+      const a=audio();out=a.createGain();out.gain.value=.12;out.connect(a.destination);
+      osc=a.createOscillator();ref=a.createOscillator();osc.frequency.value=+r.value;ref.frequency.value=440;
+      osc.connect(out);ref.connect(out);osc.start();ref.start();$('#l').textContent='Stopp';off=setTimeout(stop,15000);
+    };
+    r.oninput=()=>{$('#v').textContent=r.value;if(osc)osc.frequency.value=+r.value;say('')};
+    const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let t=0;
+    (function wave(){
+      if(!cv.isConnected){stop();return}
+      const d=+r.value-440;t+=still?0:d*.012;
+      c.clearRect(0,0,600,96);c.lineWidth=3;
+      [['#f6f0e155',0],[d?'#e0b65a':'#7fd6a0',t]].forEach(([col,ph])=>{c.strokeStyle=col;c.beginPath();for(let x=0;x<=600;x+=4)c.lineTo(x,48+34*Math.sin(x/600*Math.PI*8*(1+(ph===0?0:d/160))+ph));c.stroke()});
+      requestAnimationFrame(wave);
+    })();
+    $('#ok').onclick=()=>{
+      if(+r.value===440){stop();solved('440 Hz, der Kammerton A. Auf ihn stimmt sich ein ganzes Orchester ein.')}
+      else say(+r.value<440?'Noch etwas zu tief.':'Noch etwas zu hoch.');
+    };
+  },
+  function elise(){
+    const FR=[[76,75,76],[75,76],[71,74,72],[69]];
+    const Y={76:22,75:27,74:27,72:32,71:37,69:42};
+    const svg=f=>`<svg viewBox="0 0 120 78" aria-hidden="true">${[17,27,37,47,57].map(y=>`<path d="M4 ${y}H116" stroke="#10231c55"/>`).join('')}${f.map((m,i)=>{const x=60+(i-(f.length-1)/2)*34,y=Y[m];return `<ellipse cx="${x}" cy="${y}" rx="7" ry="5" fill="#10231c"/><path d="M${x-6.5} ${y}v26" stroke="#10231c" stroke-width="1.8"/>${m===75?`<text x="${x-18}" y="${y+6}" font-size="17" fill="#10231c">♯</text>`:''}`}).join('')}<text x="60" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="#10231c">${f.map(m=>NAMES[m%12]).join('  ')}</text></svg>`;
+    frame('Die zerrissenen Noten','Ein berühmtes Stück wurde in vier Schnipsel zerrissen. Tippe sie in der richtigen Reihenfolge an. Jeder Schnipsel spielt beim Antippen.',
+    `<div class="frags">${[2,0,3,1].map(i=>`<button type="button" data-i="${i}" aria-label="Schnipsel ${FR[i].map(m=>NAMES[m%12]).join(' ')}">${svg(FR[i])}</button>`).join('')}</div><div id="q" hidden><p>Das ist <b>Für Elise</b>. Mit welchem Ton beginnt das Stück? Tippe die Taste.</p><div id="p"></div></div>`,
+    ['Das Stück stammt von Beethoven und wird in vielen Klavierstunden gespielt.','Es beginnt mit dem Hin und Her zwischen zwei Nachbartönen und endet tief.','Reihenfolge: E Dis E, dann Dis E, dann H D C, dann A.']);
+    let next=0;
+    $('.frags').onclick=e=>{
+      const b=e.target.closest('button');if(!b||b.disabled)return;
+      const i=+b.dataset.i;melody(FR[i],.26);
+      if(i===next){next++;b.disabled=true;b.classList.add('used');say(next<4?`Richtig, Teil ${next} von 4.`:'Alle Teile passen.')}
+      else{next=0;app.querySelectorAll('.frags button').forEach(x=>{x.disabled=false;x.classList.remove('used')});say('Das passt noch nicht. Fang noch einmal vorne an.')}
+      if(next===4){$('#q').hidden=false;setTimeout(()=>melody([76,75,76,75,76,71,74,72,69],.24),900);
+        piano($('#p'),pc=>{if(pc===4)setTimeout(()=>solved('Mit dem E beginnt Für Elise.'),500);else say('Schau auf den ersten Schnipsel.')})}
+    };
+  },
+  function jingle(){
+    const seq=[64,64,64,64,64,64,64,67,60,62,64];
+    const line=f=>`<span>E E E</span><span>E E E</span><span>E <b>${f}</b> C D E</span>`;
+    frame('Die Lücke im Weihnachtslied','Ein Ton fehlt in dieser Melodie. Hör hin, sing im Kopf mit und spiel den fehlenden Ton.',
+    `<div class="line">${line('?')}</div><button type="button" id="l">Lied mit Lücke anhören</button><div id="p"></div>`,
+    ['Es ist „Jingle Bells“: Jingle bells, jingle bells, jingle all the way.','Der fehlende Ton liegt höher als das E, es ist das „all“.','Zwei weiße Tasten rechts vom E.']);
+    $('#l').onclick=()=>seq.forEach((m,i)=>i!==7&&note(m,i*.3+(i>2?.15:0)+(i>5?.15:0),.6));
+    piano($('#p'),pc=>{if(pc===7){$('.line').innerHTML=line('G');setTimeout(()=>{melody(seq,.26);solved('Das G war’s. Jetzt klingelt es wieder.')},350)}else say('Noch nicht. Hör dir die Stelle noch einmal an.')});
+  },
+  function riddle(){
+    frame('Die Scherzfrage','„In Deutschland bin ich eine schwarze Taste. In England bin ich weiß. Ich habe nur einen Buchstaben.“ Drück mich hier auf unserem deutschen Klavier.',
+    `<div id="p"></div>`,
+    ['Die Engländer nennen einen Ton anders als wir.','Unser H heißt auf Englisch B. Und was ist dann unser B?','Die schwarze Taste direkt links vom H.']);
+    piano($('#p'),pc=>{if(pc===10)setTimeout(()=>solved('Unser B ist schwarz. Das englische B heißt bei uns H und ist weiß.'),400);else say(pc===11?'Das ist das englische B. Gesucht ist unseres.':'Nicht diese Taste.')});
+  }];
+
+  function finale(){
+    frame('Spiel, was du heute bekommst','Alle vier Töne sind zurück. Bring sie in die richtige Reihenfolge und spiel das Passwort auf dem Klavier.',
+    `<div id="p"></div>`,
+    ['Es ist ein deutsches Wort mit vier Buchstaben, passend zu Weihnachten.','Ein anderes Wort für Geschenk.','G, A, B (schwarze Taste), E.']);
+    const want=[7,9,10,4];let i=0;
+    piano($('#p'),pc=>{
+      if(pc===want[i])i++;else i=pc===7?1:0;
+      say(i?'GABE'.slice(0,i).split('').join(' '):'Noch einmal von vorn.');
+      if(i===4){i=0;$('#p').onclick=null;setTimeout(()=>{step=5;store.set(key,4);reveal()},600)}
+    });
+  }
+
+  function reveal(){
+    const url=base+'#s='+token,M=qr(url);
+    melody([64,64,64,64,64,64,64,67,60,62,64],.24);
+    app.innerHTML=`<h1>G A B E</h1><p>Das Klavier klingt wieder. Hier ist dein Geschenk.</p>
+    <a href="${esc(url)}" aria-label="Geschenk öffnen"><canvas class="qr" width="900" height="900"></canvas></a>
+    <p class="soft">Antippen zum Öffnen oder mit einem zweiten Handy scannen.</p>
+    <a class="btn main" href="${esc(url)}">Geschenk öffnen</a>`;
+    const c=$('canvas').getContext('2d');
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)drawQR(c,M,0,0,900);
+    else{let col=0;(function f(){col=Math.min(M.length,col+1);drawQR(c,M,0,0,900,col);if(col<M.length&&c.canvas.isConnected)setTimeout(f,28)})()}
+    scrollTo(0,0);
+  }
+
+  function show(){
+    if(step<4)puzzles[step]();else finale();
+    $('h2')?.focus({preventScroll:true});
+  }
+  if(step>0){show()}else start();
+}
+
+/* ---------- Geschenkseite ---------- */
+function gift(G){
+  document.documentElement.style.setProperty('--light',4);
+  const field=(label,val,i)=>`<p style="margin:12px 0 0"><b>${label}</b></p><span class="code">${esc(val)}</span><button type="button" data-c="${i}">${label} kopieren</button>`;
+  const vals=G.mode==='acc'?[G.email,G.pw]:[G.code];
+  app.innerHTML=`<h1>Frohe Weihnachten${G.to?', '+esc(G.to):''}!</h1>
+  <p>Du bekommst <b>ein Jahr flowkey Premium</b>: Klavier lernen mit deinen Lieblingsliedern, in deinem Tempo.</p>
+  ${G.msg?`<div class="card"><p style="white-space:pre-line">${esc(G.msg)}</p>${G.from?`<p><b>${esc(G.from)}</b></p>`:''}</div>`:G.from?`<p>Von <b>${esc(G.from)}</b></p>`:''}
+  <div class="card"><h2>So geht’s los</h2>
+  ${G.mode==='acc'
+   ?`<ol class="steps"><li>flowkey öffnen oder die App installieren.</li><li>Mit diesen Daten anmelden.</li><li>Danach am besten das Passwort ändern.</li></ol>${field('E-Mail',G.email,0)}${field('Passwort',G.pw,1)}<div class="row"><a class="btn main" href="https://app.flowkey.com" target="_blank" rel="noopener">flowkey öffnen</a></div>`
+   :`<ol class="steps"><li>Code kopieren.</li><li>Gutscheinseite öffnen und bei flowkey anmelden oder ein Konto anlegen.</li><li>Code eingeben und bestätigen.</li></ol>${field('Code',G.code,0)}<div class="row"><a class="btn main" href="https://app.flowkey.com/code" target="_blank" rel="noopener">Code einlösen</a></div>`}
+  <p class="msg" role="status" style="color:var(--ink)"></p></div>
+  <button type="button" id="song">Ein Ständchen spielen</button>`;
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(vals[b.dataset.c]).then(()=>$('.msg').textContent='Kopiert.',()=>$('.msg').textContent='Kopieren ging nicht. Halte den Text gedrückt.'));
+  const rain=()=>{for(let i=0;i<36;i++){const d=document.createElement('i');d.className='rain';d.style.cssText=`left:${Math.random()*100}%;background:${['#e0b65a','#c92f3c','#f6f0e1'][i%3]};border-radius:${i%2?'50%':'2px'};animation-duration:${3+Math.random()*3}s;animation-delay:${Math.random()*1.5}s`;document.body.append(d);setTimeout(()=>d.remove(),8000)}};
+  rain();
+  $('#song').onclick=()=>{[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62].forEach((m,i)=>note(m,i*.36,.9));rain()};
+}
+
+/* ---------- Einrichten (nur für den Schenkenden) ---------- */
+function setup(){
+  document.documentElement.style.setProperty('--light',2);
+  let mode='code';
+  app.innerHTML=`<h1>Geschenk einrichten</h1><p class="soft">Diese Seite ist nur für dich. Deine Eingaben bleiben auf diesem Gerät und stecken danach im Link.</p>
+  <form id="f" autocomplete="off">
+  <label for="to">Für wen</label><input type="text" id="to" maxlength="30">
+  <label for="from">Von wem</label><input type="text" id="from" maxlength="40">
+  <label for="msg">Persönlicher Gruß (optional)</label><textarea id="msg" rows="3" maxlength="200"></textarea>
+  <label>Was verschenkst du?</label><div class="row"><button type="button" data-mode="code" aria-pressed="true">Gutscheincode</button><button type="button" data-mode="acc" aria-pressed="false">Fertiges Konto</button></div>
+  <div id="mc"><label for="code">Gutscheincode</label><input type="text" id="code" maxlength="60" autocapitalize="off" spellcheck="false"></div>
+  <div id="ma" hidden><label for="email">E-Mail des Kontos</label><input type="email" id="email" maxlength="80"><label for="pw">Passwort des Kontos</label><input type="text" id="pw" maxlength="60" autocapitalize="off" spellcheck="false"><p class="soft">Nimm ein eigenes Passwort nur für dieses Konto. Wer den Link oder die Karte hat, kann es herausfinden.</p></div>
+  <div class="row"><button class="main">Karte erstellen</button></div><p class="msg" role="alert"></p></form><div id="out"></div>`;
+  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;app.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#mc').hidden=mode!=='code';$('#ma').hidden=mode!=='acc'});
+  $('#f').oninput=()=>{$('#out').innerHTML='';$('.msg').textContent=''};
+  $('#f').onsubmit=async e=>{
+    e.preventDefault();
+    const v=id=>$('#'+id).value.trim();
+    const G={to:v('to'),from:v('from'),msg:v('msg'),mode};
+    if(mode==='code')G.code=v('code');else{G.email=v('email');G.pw=v('pw')}
+    if(mode==='code'?!G.code:!(G.email&&G.pw)){$('.msg').textContent=mode==='code'?'Bitte den Gutscheincode eintragen.':'Bitte E-Mail und Passwort eintragen.';return}
+    let url,M;
+    try{url=base+'#g='+pack(G);M=qr(url)}catch{$('.msg').textContent='Zu viel Text für den QR-Code. Bitte den Gruß kürzen.';return}
+    $('.msg').textContent='';
+    await Promise.all([document.fonts.load('80px "Young Serif"'),document.fonts.load("40px Figtree")]).catch(()=>{});
+    const cv=document.createElement('canvas');cv.width=1240;cv.height=1748;
+    const c=cv.getContext('2d');c.textAlign='center';
+    c.fillStyle='#10231c';c.fillRect(0,0,1240,1748);
+    c.fillStyle='#c92f3c';c.fillRect(0,1530,1240,14);
+    for(let i=0;i<14;i++){c.fillStyle='#f6f0e1';c.fillRect(i*88.6+2,1544,85,204)}
+    for(const i of [0,1,3,4,5,7,8,10,11,12]){c.fillStyle='#10231c';c.fillRect(i*88.6+60,1544,56,122)}
+    c.fillStyle='#f6f0e1';c.font='92px "Young Serif",serif';
+    c.fillText('Das verstummte',620,190);c.fillText('Klavier',620,300);
+    c.font='42px Figtree,sans-serif';
+    c.fillText(G.to?`Für ${G.to}`:'Für dich',620,400,1100);
+    drawQR(c,M,170,460,900);
+    c.fillStyle='#f6f0e1';c.font='44px Figtree,sans-serif';
+    c.fillText('Vier Töne sind verschwunden.',620,1430);
+    c.fillStyle='#e0b65a';c.fillText('Scanne den Code und finde sie.',620,1490);
+    const png=cv.toDataURL('image/png');
+    $('#out').innerHTML=`<h2>Fertig</h2><img class="qr" alt="Druckkarte mit QR-Code" src="${png}">
+    <div class="row"><a class="btn main" href="${png}" download="klavier-karte.png">Karte speichern</a><a class="btn" href="${esc(url)}" target="_blank">Rätsel testen</a><button type="button" id="cp">Link kopieren</button></div>
+    <p class="soft">Drucke die Karte in Postkartengröße (A6). Scanne sie vorher einmal zur Probe.</p><p class="msg" id="cm" role="status"></p>`;
+    $('#cp').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('#cm').textContent='Link kopiert.',()=>$('#cm').textContent=url);
+    $('#out').scrollIntoView({behavior:'smooth'});
+  };
+}
+
+const m=location.hash.match(/^#([gs])=([\w-]+)$/);
+let G;
+if(m){try{G=unpack(m[2])}catch{}}
+if(G)(m[1]==='g'?game:gift)(G,m[2]);
+else if(m)app.innerHTML='<h1>Dieser Link ist unvollständig</h1><p>Bitte scanne den QR-Code auf der Karte noch einmal.</p>';
+else setup();
+addEventListener('hashchange',()=>location.reload());
+}
+</script>
+</body>
+</html>
